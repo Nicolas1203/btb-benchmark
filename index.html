@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A taxonomy and benchmark for blurry task boundaries in continual image classification."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Blurry Task Boundaries in Continual Learning" />
+    <meta
+      property="og:description"
+      content="Seven stream settings, ten methods, five datasets, and 1000+ runs."
+    />
+    <meta property="og:image" content="https://nicolas1203.github.io/btb-benchmark/og-card.png" />
+    <meta property="og:image:width" content="1731" />
+    <meta property="og:image:height" content="909" />
+    <meta property="og:image:alt" content="Colored data streams overlap and mix over time" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f7f5ef" />
+    <title>Blurry Task Boundaries — Taxonomy and Benchmark</title>
+    <link rel="stylesheet" href="styles.css?v=20260901" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <a class="site-mark" href="#top" aria-label="Blurry Task Boundaries home">
+        <span aria-hidden="true">BTB</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="#problem">Problem</a>
+        <a href="#taxonomy">Taxonomy</a>
+        <a href="#methods">Methods</a>
+        <a href="#results">Results</a>
+        <a href="#code">Get started</a>
+      </nav>
+      <a class="header-paper" href="blurry-task-boundaries-taxonomy-benchmark.pdf" target="_blank" rel="noreferrer">
+        Manuscript <span aria-hidden="true">↗</span>
+      </a>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <p class="kicker">Continual image classification</p>
+        <h1>Blurry Task Boundaries in Continual Learning</h1>
+        <p class="paper-subtitle">A Taxonomy and Benchmark</p>
+        <p class="hero-summary">
+          Exploring what makes a setup blurry in Continual Learning for Image Classification.
+        </p>
+        <p class="author-status">Anonymous review manuscript · public author metadata pending</p>
+        <div class="resource-links" aria-label="Project resources">
+          <a href="blurry-task-boundaries-taxonomy-benchmark.pdf" target="_blank" rel="noreferrer">
+            <span class="button-icon" aria-hidden="true">P</span> Paper
+          </a>
+          <a href="#taxonomy"><span class="button-icon" aria-hidden="true">7</span> Scenarios</a>
+          <a href="#results"><span class="button-icon" aria-hidden="true">R</span> Results</a>
+          <a href="#code"><span class="button-icon" aria-hidden="true">&lt;/&gt;</span> Get started</a>
+        </div>
+      </section>
+
+      <section class="scope-strip page-wide" aria-label="Benchmark scale">
+        <div class="scope-card scope-blue"><strong>7</strong><span>benchmark streams</span></div>
+        <div class="scope-card scope-coral"><strong>10</strong><span>learning methods</span></div>
+        <div class="scope-card scope-mint"><strong>5</strong><span>vision datasets</span></div>
+        <div class="scope-card scope-amber"><strong>1000+</strong><span>runs</span></div>
+      </section>
+
+      <section class="text-section problem-section page" id="problem">
+        <div class="section-title">
+          <p class="section-label">The problem</p>
+          <h2>Defining “blurry” is trickier than it sounds.</h2>
+        </div>
+        <div class="prose-columns">
+          <p>
+            With too little overlap, the stream collapses back to ordinary class-incremental
+            learning. With too much, it becomes effectively i.i.d. We aim to study the
+            intermediate cases, also generally referred to as <strong>blurry</strong>.
+          </p>
+          <p>
+            Existing work uses “blurry” for several mechanisms: class overlap, changing task
+            sizes, repeated exposure, and soft transitions. Our goal is to shed light on the
+            differences and relations between blurry settings.
+          </p>
+        </div>
+
+        <div class="blur-demo" id="blur-demo" aria-labelledby="blur-demo-title">
+          <div class="blur-demo__heading">
+            <div>
+              <p class="section-label">Interactive schematic</p>
+              <h3 id="blur-demo-title">From a task switch to a smooth transition.</h3>
+            </div>
+            <p id="blur-demo-description">
+              The two curves show the prevalence of two class groups along a stream. This is just
+              an illustration.
+            </p>
+          </div>
+          <div class="blur-demo__canvas-wrap">
+            <canvas
+              id="blur-canvas"
+              width="1200"
+              height="500"
+              role="img"
+              aria-label="Two initially separate, flat-topped task curves gradually become wider Gaussian curves and overlap"
+              aria-describedby="blur-demo-description"
+            ></canvas>
+          </div>
+          <div class="blur-demo__controls">
+            <button id="blur-toggle" class="demo-button" type="button" aria-pressed="false">
+              Pause
+            </button>
+            <label for="blur-range">Blurriness</label>
+            <input id="blur-range" type="range" min="0" max="100" value="0" step="1" />
+            <div class="demo-scale" aria-hidden="true"><span>Sharp boundary</span><span>Nearly mixed</span></div>
+            <output id="blur-stage" for="blur-range">Sharp increments</output>
+          </div>
+          <noscript><p class="demo-noscript">Enable JavaScript to scrub the transition.</p></noscript>
+        </div>
+
+        <a class="paper-figure figure-two" href="figure-2-blurriness-spectrum.webp" target="_blank" rel="noreferrer">
+          <img
+            src="figure-2-blurriness-spectrum.webp"
+            alt="Paper schematic showing a progression from sharp continual-learning transitions through overlapping tasks to a fully mixed i.i.d. stream"
+            width="2536"
+            height="1544"
+            loading="lazy"
+          />
+          <span>Paper Figure 2 · open full size <b aria-hidden="true">↗</b></span>
+        </a>
+      </section>
+
+      <section class="survey-comparison-section page-wide" id="survey-comparison" aria-labelledby="survey-comparison-heading">
+        <div class="section-title compact-title">
+          <p class="section-label">Survey landscape</p>
+          <h2 id="survey-comparison-heading">How prior surveys treat blurry task boundaries.</h2>
+          <p id="survey-comparison-note">
+            <strong>Binary</strong> means a survey distinguishes blurry from non-blurry settings,
+            but does not organize alternative blurry constructions into a unified taxonomy.
+          </p>
+        </div>
+
+        <div
+          class="table-scroll"
+          role="region"
+          aria-labelledby="survey-comparison-heading"
+          aria-describedby="survey-comparison-note"
+          tabindex="0"
+        >
+          <table class="survey-table">
+            <caption class="sr-only">Comparison of continual-learning surveys according to their treatment of blurry task boundaries.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Survey</th>
+                <th scope="col">Primary scope</th>
+                <th scope="col">Treatment of task boundaries</th>
+                <th scope="col">BTB taxonomy</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Wang et al. (2024)</th>
+                <td>General CL theory, methods, and applications</td>
+                <td>Defines BTB through overlapping label spaces and discusses TFCL, OCL, and GCL.</td>
+                <td><span class="status status--binary"><span aria-hidden="true">●</span> Binary</span></td>
+              </tr>
+              <tr>
+                <th scope="row">De Lange et al. (2021)</th>
+                <td>Continual classification and catastrophic forgetting</td>
+                <td>Focuses on sequential tasks with clearly defined boundaries.</td>
+                <td><span class="status status--no"><span aria-hidden="true">×</span> No</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Masana et al. (2022)</th>
+                <td>Class-incremental image classification</td>
+                <td>Considers clearly separated training sessions and removes task IDs only at inference.</td>
+                <td><span class="status status--no"><span aria-hidden="true">×</span> No</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Mai et al. (2022)</th>
+                <td>OCL for image classification</td>
+                <td>Studies OCL, but boundary ambiguity is not used to organize the considered settings.</td>
+                <td><span class="status status--no"><span aria-hidden="true">×</span> No</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Yang et al. (2025), systematic review</th>
+                <td>Systematic review of CL settings and methods</td>
+                <td>Discusses GCL, TFCL, and OCL, but does not distinguish alternative BTB constructions.</td>
+                <td><span class="status status--binary"><span aria-hidden="true">●</span> Binary</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Yang et al. (2025), foundation models</th>
+                <td>Continual learning for foundation language models</td>
+                <td>Explicitly separates hard and blurry task boundaries.</td>
+                <td><span class="status status--binary"><span aria-hidden="true">●</span> Binary</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Jiang et al. (2025)</th>
+                <td>CL methods for visual tasks</td>
+                <td>Covers non-stationarity and dynamic learning conditions without a dedicated organization of BTB settings.</td>
+                <td><span class="status status--no"><span aria-hidden="true">×</span> No</span></td>
+              </tr>
+              <tr class="survey-table__ours">
+                <th scope="row">This survey</th>
+                <td>Blurry task boundaries</td>
+                <td>Separates task-related information, distribution changes, overlap, imbalance, and soft transition.</td>
+                <td><span class="status status--yes"><span aria-hidden="true">✓</span> Yes</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="setup-section page-wide" id="overview" aria-labelledby="setup-heading">
+        <div class="figure-heading">
+          <div>
+            <p class="section-label">Existing setups</p>
+            <h2 id="setup-heading">Existing Blurry Task Boundary settings.</h2>
+          </div>
+        </div>
+        <div class="figure-scroll" tabindex="0" aria-label="Scrollable Figure 3">
+          <a class="paper-figure" href="figure-3-btb-setups.webp" target="_blank" rel="noreferrer">
+            <img
+              src="figure-3-btb-setups.webp"
+              alt="Schematic comparison of single-label and multi-label blurry-task-boundary setups"
+              width="3000"
+              height="1037"
+              loading="lazy"
+            />
+            <span>Paper Figure 3 · open full size <b aria-hidden="true">↗</b></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="taxonomy-section page-wide" id="taxonomy">
+        <div class="section-title compact-title">
+          <p class="section-label">Taxonomy</p>
+          <h2>Eight degrees, each defined by stream properties.</h2>
+          <p>Feature badges reproduce the properties assigned to each degree.</p>
+        </div>
+
+        <div class="scenario-list">
+          <article>
+            <strong>D0</strong><h3>Sharp baseline</h3><p>Discrete class increments without task labels.</p>
+            <ul class="scenario-features" aria-label="Degree 0 features from Table 3"><li>Task-free</li><li>Incremental</li></ul>
+          </article>
+          <article>
+            <strong>D1</strong><h3>Blurry-CIL</h3><p>Adjacent tasks share classes.</p>
+            <ul class="scenario-features" aria-label="Degree 1 features from Table 3"><li>Task-free</li><li>Class overlap</li></ul>
+          </article>
+          <article>
+            <strong>D2</strong><h3>i-Blurry</h3><p>Overlap and new classes appear together.</p>
+            <ul class="scenario-features" aria-label="Degree 2 features from Table 3"><li>Task-free</li><li>Class overlap</li><li>Incremental</li></ul>
+          </article>
+          <article>
+            <strong>D3</strong><h3>Repetition</h3><p>Classes and examples can reappear across task windows.</p>
+            <ul class="scenario-features" aria-label="Degree 3 features from Table 3"><li>Task-free</li><li>Class overlap</li><li>Incremental</li><li>Class imbalance</li></ul>
+          </article>
+          <article>
+            <strong>D4a</strong><h3>Si-Blurry</h3><p>Exposure varies across unequal task windows.</p>
+            <ul class="scenario-features" aria-label="Degree 4a features from Table 3"><li>Task-free</li><li>Class overlap</li><li>Incremental</li><li>Class imbalance</li><li>Task imbalance</li></ul>
+          </article>
+          <article>
+            <strong>D4b</strong><h3>Gaussian</h3><p>Class probabilities change smoothly over time.</p>
+            <ul class="scenario-features" aria-label="Degree 4b features from Table 3"><li>Task-free</li><li>Class overlap</li><li>Incremental</li><li>Class imbalance</li><li>Soft transition</li></ul>
+          </article>
+          <article>
+            <strong>D5</strong><h3>TVD-Blurry</h3><p>Imbalance is combined with soft transitions.</p>
+            <ul class="scenario-features" aria-label="Degree 5 features from Table 3"><li>Task-free</li><li>Class overlap</li><li>Incremental</li><li>Class imbalance</li><li>Task imbalance</li><li>Soft transition</li></ul>
+          </article>
+          <article>
+            <strong>D6</strong><h3>Online i.i.d.</h3><p>A fully mixed one-pass control.</p>
+            <ul class="scenario-features" aria-label="Degree 6 features from Table 3"><li>Task-free</li><li>Class overlap</li><li>Soft transition</li><li>Stream i.i.d.</li></ul>
+          </article>
+        </div>
+        <p class="feature-key">
+          <strong>Feature key:</strong> class imbalance means different numbers of classes per task;
+          task imbalance means different numbers of samples or batches. D6 is the non-cumulative i.i.d. endpoint.
+        </p>
+        <p class="taxonomy-note">
+          D3 is taxonomy-only in this study. Its representative setup presents examples more than
+          once, so it is omitted from the strict one-pass headline benchmark.
+        </p>
+
+        <div class="atlas-heading">
+          <div>
+            <p class="section-label">Benchmark stream atlas</p>
+            <h3>Class exposure across stream windows.</h3>
+          </div>
+        </div>
+        <div class="figure-scroll atlas-figure" id="stream-atlas" tabindex="0" aria-label="Scrollable benchmark stream atlas">
+          <a class="paper-figure" href="blurry-stream-setups.webp" target="_blank" rel="noreferrer">
+            <img
+              src="blurry-stream-setups.webp"
+              alt="Square stream-diagram panels for D0, D1, D2, D3, D4a, D4b, D5, and D6"
+              width="2969"
+              height="1825"
+              loading="lazy"
+            />
+            <span>Open full-size stream atlas <b aria-hidden="true">↗</b></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="benchmark-section" id="benchmark">
+        <div class="page">
+          <div class="section-title compact-title light-title">
+            <p class="section-label">Benchmark</p>
+            <h2>A unified benchmark across standard methods and datasets.</h2>
+          </div>
+          <div class="benchmark-grid">
+            <div>
+              <h3>Methods</h3>
+              <div class="chip-list" aria-label="Benchmarked methods">
+                <a href="https://doi.org/10.1109/CVPR.2019.01151" target="_blank" rel="noreferrer" aria-label="MAS — open paper">MAS <span class="external-mark" aria-hidden="true">↗</span></a>
+                <a href="https://doi.org/10.1109/WACV61041.2025.00646" target="_blank" rel="noreferrer" aria-label="O-LoRA — open paper">O-LoRA <span class="external-mark" aria-hidden="true">↗</span></a>
+                <a href="https://arxiv.org/abs/1811.11682" target="_blank" rel="noreferrer" aria-label="ER — open paper">ER <span class="external-mark" aria-hidden="true">↗</span></a>
+                <a href="https://doi.org/10.52202/068431-0366" target="_blank" rel="noreferrer" aria-label="WPTP — open paper">WPTP <span class="external-mark" aria-hidden="true">↗</span></a>
+                <a href="https://doi.org/10.1007/978-3-030-58536-5_31" target="_blank" rel="noreferrer" aria-label="GDumb — open paper">GDumb <span class="external-mark" aria-hidden="true">↗</span></a>
+                <a href="https://doi.org/10.1109/CVPR46437.2021.00812" target="_blank" rel="noreferrer" aria-label="Rainbow Memory — open paper">Rainbow Memory <span class="external-mark" aria-hidden="true">↗</span></a>
+                <a href="https://arxiv.org/abs/2004.07211" target="_blank" rel="noreferrer" aria-label="DER++ — open paper">DER++ <span class="external-mark" aria-hidden="true">↗</span></a>
+                <a href="https://arxiv.org/abs/2309.02870" target="_blank" rel="noreferrer" aria-label="MKD — open paper">MKD <span class="external-mark" aria-hidden="true">↗</span></a>
+                <a href="https://doi.org/10.1109/ICCV51070.2023.01077" target="_blank" rel="noreferrer" aria-label="MVP — open paper">MVP <span class="external-mark" aria-hidden="true">↗</span></a>
+                <a href="https://doi.org/10.1609/aaai.v40i34.40129" target="_blank" rel="noreferrer" aria-label="PDFK — open paper">PDFK <span class="external-mark" aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+            <div>
+              <h3>Datasets</h3>
+              <div class="chip-list" aria-label="Benchmarked datasets">
+                <a href="https://cave.cs.toronto.edu/kriz/cifar.html" target="_blank" rel="noreferrer" aria-label="CIFAR-100 — open upstream dataset page">CIFAR-100 <span class="external-mark" aria-hidden="true">↗</span></a>
+                <a href="https://github.com/hendrycks/natural-adv-examples" target="_blank" rel="noreferrer" aria-label="ImageNet-A — open upstream dataset page">ImageNet-A <span class="external-mark" aria-hidden="true">↗</span></a>
+                <a href="https://github.com/hendrycks/imagenet-r" target="_blank" rel="noreferrer" aria-label="ImageNet-R — open upstream dataset page">ImageNet-R <span class="external-mark" aria-hidden="true">↗</span></a>
+                <a href="https://www.vision.caltech.edu/datasets/cub_200_2011/" target="_blank" rel="noreferrer" aria-label="CUB — open upstream dataset page">CUB <span class="external-mark" aria-hidden="true">↗</span></a>
+                <a href="https://google-research.github.io/task_adaptation/" target="_blank" rel="noreferrer" aria-label="VTAB-50 — open the upstream VTAB benchmark page">VTAB-50 <span class="external-mark" aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </div>
+          <div class="protocol-row">
+            <span>pretrained ViT-B/16</span>
+            <span>5-class increments</span>
+            <span>stream batch 10</span>
+            <span>memory 1,000 where used</span>
+            <span>3 seeds</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="methods-section page-wide" id="methods" aria-labelledby="methods-heading">
+        <div class="section-title compact-title">
+          <p class="section-label">Method landscape · Figure 4</p>
+          <h2 id="methods-heading">Methods differ first in how they use task boundaries.</h2>
+          <p>
+            This responsive rendering follows the paper hierarchy. Citation markers are omitted
+            for readability; each method name opens the paper cited in the manuscript.
+          </p>
+        </div>
+
+        <div class="method-tree">
+          <div class="tree-root">Blurry-boundary methods</div>
+          <div class="tree-stem" aria-hidden="true"></div>
+          <div class="method-branches">
+            <section class="method-branch method-branch--required">
+              <h3>Task boundary required</h3>
+              <div class="method-subgrid">
+                <article>
+                  <p class="method-group">Task-boundary detection</p>
+                  <h4>Flat-loss detection</h4>
+                  <ul class="method-tags" aria-label="Flat-loss-detection methods">
+                    <li><a href="https://doi.org/10.1109/WACV61041.2025.00646" target="_blank" rel="noreferrer">O-LoRA <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.1109/CVPR.2019.01151" target="_blank" rel="noreferrer">MAS <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://openaccess.thecvf.com/content/CVPR2026F/html/Tang_AFCL_Achieving_Spatio-Temporal_Invariance_to_Data_Heterogeneity_in_Federated_Continual_CVPRF_2026_paper.html" target="_blank" rel="noreferrer">AFCL <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.48550/arXiv.2606.09430" target="_blank" rel="noreferrer">LargeMonitor <span aria-hidden="true">↗</span></a></li>
+                  </ul>
+                </article>
+                <article>
+                  <p class="method-group">Task boundary given</p>
+                  <ul class="method-tags" aria-label="Methods given a task boundary">
+                    <li><a href="https://doi.org/10.1109/CVPR52688.2022.01620" target="_blank" rel="noreferrer">CVS <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.3390/fi17100456" target="_blank" rel="noreferrer">EvoCL-IDS <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://arxiv.org/abs/2507.23534" target="_blank" rel="noreferrer">EB <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.1007/978-3-032-00986-9_29" target="_blank" rel="noreferrer">ER-LWF <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://arxiv.org/abs/2503.00677" target="_blank" rel="noreferrer">MISA <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.1007/s10489-022-03928-z" target="_blank" rel="noreferrer">RAM <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.52202/079017-2641" target="_blank" rel="noreferrer">GACL <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://proceedings.neurips.cc/paper/2020/hash/ca4b5656b7e193e6bb9064c672ac8dce-Abstract.html" target="_blank" rel="noreferrer">InstAParam <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.52202/079017-4215" target="_blank" rel="noreferrer">MACL <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.1016/j.neunet.2022.10.030" target="_blank" rel="noreferrer">EPIE-NET <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.52202/079017-3915" target="_blank" rel="noreferrer">CompILER <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://arxiv.org/abs/2401.02576" target="_blank" rel="noreferrer">t-DGR <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.1109/TPAMI.2026.3673777" target="_blank" rel="noreferrer">Dual-CBA <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.1109/WACV61041.2025.00679" target="_blank" rel="noreferrer">I-Prompt <span aria-hidden="true">↗</span></a></li>
+                  </ul>
+                </article>
+              </div>
+            </section>
+
+            <section class="method-branch method-branch--ignored">
+              <h3>Task boundary ignored</h3>
+              <div class="method-subgrid method-subgrid--wide">
+                <article>
+                  <p class="method-group">Imbalance ignored</p>
+                  <ul class="method-tags" aria-label="Methods that ignore imbalance">
+                    <li><a href="https://arxiv.org/abs/2405.15155" target="_blank" rel="noreferrer">CLIP-OCL <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://arxiv.org/abs/2412.15479" target="_blank" rel="noreferrer">CLOB <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://arxiv.org/abs/2602.01976" target="_blank" rel="noreferrer">FlyPrompt <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://arxiv.org/abs/2604.04420" target="_blank" rel="noreferrer">SinglePrompt <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://arxiv.org/abs/2602.07940" target="_blank" rel="noreferrer">MePo <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://openreview.net/forum?id=Tu9rHiczLm" target="_blank" rel="noreferrer">FGH <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://arxiv.org/abs/2306.16817" target="_blank" rel="noreferrer">Temporal Ens. <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://arxiv.org/abs/2201.12604" target="_blank" rel="noreferrer">CLS-ER <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://arxiv.org/abs/2004.07211" target="_blank" rel="noreferrer">DER++ <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.1609/aaai.v38i12.29236" target="_blank" rel="noreferrer">DPCL <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://arxiv.org/abs/2105.13327" target="_blank" rel="noreferrer">EncEns <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.1016/j.knosys.2022.109052" target="_blank" rel="noreferrer">HCR <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.1609/aaai.v38i13.29348" target="_blank" rel="noreferrer">AGD-FD <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://arxiv.org/abs/1811.11682" target="_blank" rel="noreferrer">ER <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.1016/j.neucom.2023.03.066" target="_blank" rel="noreferrer">MMGCL <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://arxiv.org/abs/2505.09925" target="_blank" rel="noreferrer">RiCL <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://arxiv.org/abs/2309.02870" target="_blank" rel="noreferrer">MKD <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://doi.org/10.1609/aaai.v40i34.40129" target="_blank" rel="noreferrer">PDFK <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="https://arxiv.org/abs/2206.04016" target="_blank" rel="noreferrer">SYNERgy <span aria-hidden="true">↗</span></a></li>
+                  </ul>
+                </article>
+                <article class="mitigation-card">
+                  <p class="method-group">Data-imbalance mitigation</p>
+                  <div class="mitigation-grid">
+                    <div>
+                      <h4>Representation learning</h4>
+                      <ul class="method-tags">
+                        <li><a href="https://arxiv.org/abs/2408.10349" target="_blank" rel="noreferrer">AIR <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://doi.org/10.1109/ICCV51070.2023.01749" target="_blank" rel="noreferrer">CBA <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://ieeexplore.ieee.org/document/10963027" target="_blank" rel="noreferrer">MPCR <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://doi.org/10.1109/TIP.2022.3230457" target="_blank" rel="noreferrer">CoCa <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://doi.org/10.24963/ijcai.2022/446" target="_blank" rel="noreferrer">OCD-Net <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://doi.org/10.1109/TPAMI.2025.3614868" target="_blank" rel="noreferrer">SCROLL <span aria-hidden="true">↗</span></a></li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h4>Out-of-distribution detection</h4>
+                      <ul class="method-tags">
+                        <li><a href="https://doi.org/10.52202/068431-0366" target="_blank" rel="noreferrer">WPTP <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://doi.org/10.1109/ICASSP49660.2025.10890144" target="_blank" rel="noreferrer">N3C <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://doi.org/10.1016/j.pmcj.2023.101817" target="_blank" rel="noreferrer">OCL-HAR <span aria-hidden="true">↗</span></a></li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h4>Selective replay</h4>
+                      <ul class="method-tags">
+                        <li><a href="https://doi.org/10.24963/ijcai.2025/712" target="_blank" rel="noreferrer">PGDR <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://openreview.net/forum?id=qco4ekz2Epm" target="_blank" rel="noreferrer">SDP <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://doi.org/10.1016/j.neucom.2025.131519" target="_blank" rel="noreferrer">RDCS <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://doi.org/10.1016/j.neucom.2026.134162" target="_blank" rel="noreferrer">SSOCL <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://doi.org/10.52202/079017-1859" target="_blank" rel="noreferrer">NsCE <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://arxiv.org/abs/1903.08671" target="_blank" rel="noreferrer">GBSS <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://doi.org/10.1109/CVPR52733.2024.02265" target="_blank" rel="noreferrer">DECO <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://doi.org/10.1007/978-3-030-58536-5_31" target="_blank" rel="noreferrer">GDumb <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://doi.org/10.1109/IJCNN60899.2024.10650909" target="_blank" rel="noreferrer">MEMU <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://doi.org/10.1109/CVPR52688.2022.00906" target="_blank" rel="noreferrer">PuriDivER <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://doi.org/10.1109/ICCV51070.2023.01080" target="_blank" rel="noreferrer">PL-FMS <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://doi.org/10.1109/CVPR46437.2021.00812" target="_blank" rel="noreferrer">RM <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://arxiv.org/abs/2110.10031" target="_blank" rel="noreferrer">CLIB <span aria-hidden="true">↗</span></a></li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h4>Classification-layer adjustments</h4>
+                      <ul class="method-tags">
+                        <li><a href="https://doi.org/10.1109/ICCV51070.2023.01077" target="_blank" rel="noreferrer">MVP <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://openreview.net/forum?id=N8MaByOzUfb" target="_blank" rel="noreferrer">ER-ACE <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://openreview.net/forum?id=MyQKcQAte6" target="_blank" rel="noreferrer">LAS <span aria-hidden="true">↗</span></a></li>
+                      </ul>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="results-section page-wide" id="results">
+        <div class="section-title compact-title">
+          <p class="section-label">Selected results</p>
+          <h2>Boundary effects are not monotonic.</h2>
+        </div>
+        <a class="paper-figure result-figure" href="scenario-performance.webp" target="_blank" rel="noreferrer">
+          <img
+            src="scenario-performance.webp"
+            alt="Mean AUC, final accuracy, and final forgetting for each benchmark stream"
+            width="1999"
+            height="791"
+            loading="lazy"
+          />
+          <span>Open full-size figure <b aria-hidden="true">↗</b></span>
+        </a>
+
+        <div class="finding-grid">
+          <article>
+            <p class="metric">D1</p>
+            <h3>Largest AUC drop.</h3>
+          </article>
+          <article>
+            <p class="metric">D4a</p>
+            <h3>Lowest FA among BTB setups.</h3>
+          </article>
+          <article>
+            <p class="metric">D6</p>
+            <h3>Extreme BTB case where everything is mixed. Easiest setup.</h3>
+          </article>
+        </div>
+        <p class="metric-note">
+          Values are unweighted means over reported method × dataset cells. AUC: area under the
+          accuracy curve; FA: final accuracy; FF: average forgetting.
+        </p>
+      </section>
+
+      <section class="diagnostics-section page-wide">
+        <div class="section-title compact-title">
+          <p class="section-label">Mechanism checks</p>
+          <h2>What changes inside the learner?</h2>
+        </div>
+        <div class="diagnostic-grid">
+          <article>
+            <div class="diagnostic-copy">
+              <p class="section-label">Task-change detection</p>
+              <p>Trigger rates generally fall as transitions become less distinct.</p>
+            </div>
+            <a href="task-change-detection.webp" target="_blank" rel="noreferrer">
+              <img src="task-change-detection.webp" alt="Task-change trigger rates across stream settings" width="2022" height="764" loading="lazy" />
+            </a>
+          </article>
+          <article>
+            <div class="diagnostic-copy">
+              <p class="section-label">Replay memory</p>
+              <p>Intermediate settings can produce pronounced class imbalance in memory.</p>
+            </div>
+            <a href="memory-balance.webp" target="_blank" rel="noreferrer">
+              <img src="memory-balance.webp" alt="Replay-memory imbalance by method and stream setting" width="2029" height="1521" loading="lazy" />
+            </a>
+          </article>
+        </div>
+      </section>
+
+      <section class="code-section" id="code">
+        <div class="page code-grid">
+          <div class="section-title compact-title light-title">
+            <p class="section-label">Getting started</p>
+            <h2>Install and run.</h2>
+            <p>
+              This is just a setup check to make sure everything works on CPU. For GPU
+              experiments, see the GitHub repository.
+            </p>
+            <p class="repository-note">
+              Dataset preparation, benchmark configurations, sweeps, and full reproduction
+              instructions will be documented in the GitHub repository.
+            </p>
+          </div>
+          <div class="terminal" aria-label="Installation and first-run commands">
+            <div class="terminal-bar"><span></span><span></span><span></span><b>install-and-run.sh</b></div>
+            <pre><code><span class="comment"># Python 3.10 or 3.11 + uv</span>
+uv sync --frozen
+
+<span class="comment"># CPU check: no downloads or external account</span>
+uv run python main.py \
+  --config exps/smoke_synthetic_cpu.json \
+  --wandb-mode disabled
+
+<span class="comment"># Benchmark template: first prepare ImageNet-A</span>
+<span class="comment"># and review data_root, device, and backbone settings</span>
+uv run python main.py \
+  --config exps/er.json \
+  --wandb-mode disabled</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="survey-section page-wide" id="survey">
+        <div class="section-title compact-title">
+          <p class="section-label">Survey method</p>
+          <h2>How the literature was selected.</h2>
+          <p>We select all papers that report experiments in a blurry-task-boundary setting. All candidates are checked manually.</p>
+        </div>
+        <a class="paper-figure" href="survey-methodology.webp" target="_blank" rel="noreferrer">
+          <img
+            src="survey-methodology.webp"
+            alt="Four-stage study identification and selection workflow: keyword search, eligibility screening, forward citation chasing, and AI-assisted completeness audit with manual verification"
+            width="2490"
+            height="765"
+            loading="lazy"
+          />
+          <span>Open full-size figure <b aria-hidden="true">↗</b></span>
+        </a>
+      </section>
+
+      <section class="paper-section page">
+        <div>
+          <p class="section-label">Paper and citation</p>
+          <h2>Blurry Task Boundaries in Continual Learning for Image Classification: A Taxonomy and Benchmark</h2>
+        </div>
+        <div class="paper-actions">
+          <a class="paper-button" href="blurry-task-boundaries-taxonomy-benchmark.pdf" target="_blank" rel="noreferrer">
+            Open manuscript <span aria-hidden="true">↗</span>
+          </a>
+          <p>Citation details will be given after acceptance.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer page-wide">
+      <a href="#top">BTB</a>
+      <p>Survey · taxonomy · benchmark</p>
+      <p>Private project-page preview · 2026</p>
+    </footer>
+    <script src="animation.js?v=20260901" defer></script>
+  <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a667a625d8931022',t:'MTc5NjY4OTY5NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a667a625d8931022',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
